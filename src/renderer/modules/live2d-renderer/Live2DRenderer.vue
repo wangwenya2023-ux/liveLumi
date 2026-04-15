@@ -18,6 +18,7 @@
 import { ref, onMounted, onBeforeUnmount, watch, provide } from 'vue'
 import { live2dRenderer } from './Live2DRendererService'
 import { useConfigStore } from '../store/configStore'
+import { getCharacterById } from '../character/characters'
 
 const canvasContainer = ref<HTMLDivElement>()
 const loadError = ref<string>('')
@@ -38,24 +39,8 @@ async function initRenderer() {
     // 初始化渲染器
     await live2dRenderer.init(canvasContainer.value)
 
-    // 加载模型 - 优先使用配置中的本地模型路径，失败则使用在线示例模型
-    const modelPath = configStore.config.currentModelPath
-    // 在线示例模型（Shizuku - Live2D 官方示例角色，非常受欢迎）
-    const ONLINE_SAMPLE_MODEL = 'https://cdn.jsdelivr.net/gh/guansss/pixi-live2d-display/test/assets/shizuku/shizuku.model.json'
-
-    try {
-      await live2dRenderer.loadModel(modelPath)
-    } catch {
-      // 如果配置的模型加载失败，尝试加载在线示例模型
-      console.warn('[Live2DRenderer] 本地模型加载失败，尝试加载在线示例模型 (Shizuku)')
-      try {
-        await live2dRenderer.loadModel(ONLINE_SAMPLE_MODEL)
-        console.log('[Live2DRenderer] 在线示例模型加载成功')
-      } catch (onlineError) {
-        console.error('[Live2DRenderer] 在线示例模型也加载失败:', onlineError)
-        loadError.value = '未找到角色模型文件。请将 Live2D 模型放置到 resources/models/ 目录，或检查网络连接'
-      }
-    }
+    // 根据当前角色配置加载模型
+    await loadCurrentCharacterModel()
 
     // 应用缩放设置
     live2dRenderer.setScale(configStore.config.characterScale)
@@ -68,10 +53,47 @@ async function initRenderer() {
   }
 }
 
+/** 根据当前角色配置加载模型 */
+async function loadCurrentCharacterModel() {
+  const characterId = configStore.config.currentCharacterId || 'shizuku'
+  const character = getCharacterById(characterId)
+  const modelPath = character.modelPath
+
+  try {
+    await live2dRenderer.loadModel(modelPath)
+    console.log(`[Live2DRenderer] 角色 ${character.name} 模型加载成功`)
+  } catch {
+    // 如果配置的模型加载失败，尝试加载在线示例模型
+    console.warn('[Live2DRenderer] 模型加载失败，尝试加载在线示例模型 (Shizuku)')
+    const ONLINE_FALLBACK = 'https://cdn.jsdelivr.net/gh/guansss/pixi-live2d-display/test/assets/shizuku/shizuku.model.json'
+    try {
+      await live2dRenderer.loadModel(ONLINE_FALLBACK)
+      console.log('[Live2DRenderer] 在线示例模型加载成功')
+    } catch (onlineError) {
+      console.error('[Live2DRenderer] 在线示例模型也加载失败:', onlineError)
+      loadError.value = '未找到角色模型文件。请检查网络连接'
+    }
+  }
+}
+
 /** 重试加载 */
 function retryLoad() {
   loadError.value = ''
   initRenderer()
+}
+
+/** 处理角色切换事件 */
+async function handleCharacterSwitch() {
+  isLoading.value = true
+  loadError.value = ''
+  try {
+    await loadCurrentCharacterModel()
+    live2dRenderer.setScale(configStore.config.characterScale)
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : '角色切换失败'
+  } finally {
+    isLoading.value = false
+  }
 }
 
 /** 鼠标移动时更新角色视线跟踪 */
@@ -90,9 +112,12 @@ watch(() => configStore.config.characterScale, (newScale) => {
 
 onMounted(() => {
   initRenderer()
+  // 监听角色切换事件
+  window.addEventListener('character-switch', handleCharacterSwitch)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('character-switch', handleCharacterSwitch)
   live2dRenderer.destroy()
 })
 

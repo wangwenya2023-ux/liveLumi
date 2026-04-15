@@ -7,6 +7,10 @@
       @contextmenu.prevent
     >
       <div class="context-menu" :style="menuStyle">
+        <div class="menu-item" @click="handleCharacter">
+          <span class="menu-icon">🎭</span>
+          <span>切换角色</span>
+        </div>
         <div class="menu-item" @click="handleChat">
           <span class="menu-icon">💬</span>
           <span>聊天</span>
@@ -40,6 +44,7 @@ const configStore = useConfigStore()
 
 const toggleChat = inject<() => void>('toggleChat', () => {})
 const toggleSettings = inject<() => void>('toggleSettings', () => {})
+const toggleCharacterSelector = inject<() => void>('toggleCharacterSelector', () => {})
 
 const menuStyle = computed(() => ({
   left: `${menuPosition.value.x}px`,
@@ -53,6 +58,11 @@ function show(x: number, y: number) {
 
 function hide() {
   visible.value = false
+}
+
+function handleCharacter() {
+  toggleCharacterSelector()
+  hide()
 }
 
 function handleChat() {

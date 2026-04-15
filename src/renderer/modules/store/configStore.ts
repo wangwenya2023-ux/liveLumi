@@ -5,6 +5,7 @@
 
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
+import { getCharacterById, DEFAULT_CHARACTER_ID } from '../character/characters'
 
 /** 应用配置接口 */
 export interface AppConfig {
@@ -16,6 +17,7 @@ export interface AppConfig {
   proactiveSoundEnabled: boolean
   debugMode: boolean
   currentModelPath: string
+  currentCharacterId: string
 }
 
 /** 默认配置 */
@@ -27,7 +29,8 @@ const DEFAULT_CONFIG: AppConfig = {
   alwaysOnTop: true,
   proactiveSoundEnabled: true,
   debugMode: false,
-  currentModelPath: 'resources/models/default/model.json'
+  currentModelPath: 'resources/models/default/model.json',
+  currentCharacterId: 'shizuku'
 }
 
 export const useConfigStore = defineStore('config', () => {
@@ -116,6 +119,15 @@ export const useConfigStore = defineStore('config', () => {
     }
   }
 
+  /** 切换角色 */
+  async function switchCharacter(characterId: string): Promise<void> {
+    const character = getCharacterById(characterId)
+    await updateConfig('currentCharacterId', character.id)
+    await updateConfig('currentModelPath', character.modelPath)
+    // 触发角色切换事件，由 Live2DRenderer 监听并重新加载模型
+    window.dispatchEvent(new CustomEvent('character-switch', { detail: { characterId: character.id } }))
+  }
+
   return {
     config,
     isLoaded,
@@ -128,6 +140,7 @@ export const useConfigStore = defineStore('config', () => {
     toggleAlwaysOnTop,
     toggleProactiveSound,
     toggleDebugMode,
-    resetWindowPosition
+    resetWindowPosition,
+    switchCharacter
   }
 })

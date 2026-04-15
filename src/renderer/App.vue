@@ -25,6 +25,9 @@
       <SettingsPanel v-if="showSettings" @close="showSettings = false" />
     </Transition>
 
+    <!-- 角色选择面板 -->
+    <CharacterSelector :visible="showCharacterSelector" @close="showCharacterSelector = false" />
+
     <!-- 调试面板 -->
     <Transition name="fade">
       <DebugPanel v-if="configStore.config.debugMode" />
@@ -40,6 +43,7 @@ import ContextMenu from './modules/interaction/ContextMenu.vue'
 import ChatPanel from './modules/chat/ChatPanel.vue'
 import SettingsPanel from './modules/settings/SettingsPanel.vue'
 import DebugPanel from './modules/settings/DebugPanel.vue'
+import CharacterSelector from './modules/character/CharacterSelector.vue'
 import { useConfigStore } from './modules/store/configStore'
 import { characterStateMachine } from './modules/character-state'
 import { interactionController } from './modules/interaction/InteractionController'
@@ -57,21 +61,36 @@ const menuRef = ref()
 // 面板显示状态
 const showChat = ref(false)
 const showSettings = ref(false)
+const showCharacterSelector = ref(false)
 
 // 提供面板控制方法给子组件
 provide('toggleChat', () => {
   showChat.value = !showChat.value
-  if (showChat.value) showSettings.value = false // 互斥
+  if (showChat.value) {
+    showSettings.value = false
+    showCharacterSelector.value = false
+  }
 })
 provide('toggleSettings', () => {
   showSettings.value = !showSettings.value
-  if (showSettings.value) showChat.value = false // 互斥
+  if (showSettings.value) {
+    showChat.value = false
+    showCharacterSelector.value = false
+  }
+})
+provide('toggleCharacterSelector', () => {
+  showCharacterSelector.value = !showCharacterSelector.value
+  if (showCharacterSelector.value) {
+    showChat.value = false
+    showSettings.value = false
+  }
 })
 provide('toggleDebug', () => {
   // 调试模式由 configStore 控制
 })
 provide('showChat', showChat)
 provide('showSettings', showSettings)
+provide('showCharacterSelector', showCharacterSelector)
 
 /** 初始化应用 */
 async function initApp() {
@@ -81,6 +100,8 @@ async function initApp() {
   // 2. 初始化交互控制器
   if (appContainer.value) {
     interactionController.init(appContainer.value)
+    // 设置当前角色 ID
+    interactionController.setCharacterId(configStore.config.currentCharacterId || 'shizuku')
   }
 
   // 3. 启动状态机
@@ -92,6 +113,14 @@ async function initApp() {
   console.log('[App] 应用初始化完成')
 }
 
+/** 处理角色切换事件，同步更新交互控制器的角色 ID */
+function onCharacterSwitch(event: Event) {
+  const detail = (event as CustomEvent).detail
+  if (detail?.characterId) {
+    interactionController.setCharacterId(detail.characterId)
+  }
+}
+
 /** 根据面板状态调整渲染性能 */
 function updateRenderPerformance() {
   const hasOpenPanel = showChat.value || showSettings.value
@@ -101,9 +130,11 @@ function updateRenderPerformance() {
 
 onMounted(() => {
   initApp()
+  window.addEventListener('character-switch', onCharacterSwitch)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('character-switch', onCharacterSwitch)
   characterStateMachine.stop()
   interactionController.destroy()
 })

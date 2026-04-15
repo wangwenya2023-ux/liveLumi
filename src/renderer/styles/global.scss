@@ -1,0 +1,116 @@
+// ===== 全局设计 Token =====
+
+// 配色方案 - 柔和粉/米/白
+$color-primary: #f5a0b1;        // 柔粉色
+$color-primary-light: #fcd5dd;  // 浅粉色
+$color-secondary: #b8d4e3;     // 柔蓝色
+$color-background: rgba(255, 252, 250, 0.92); // 米白色半透明
+$color-surface: rgba(255, 255, 255, 0.95);
+$color-text: #5a4a4a;          // 深暖灰
+$color-text-light: #9a8a8a;    // 浅暖灰
+$color-text-muted: #c0b0b0;    // 更浅暖灰
+$color-border: rgba(245, 160, 177, 0.2);
+$color-shadow: rgba(180, 140, 150, 0.15);
+
+// 圆角
+$radius-sm: 8px;
+$radius-md: 14px;
+$radius-lg: 20px;
+$radius-full: 9999px;
+
+// 字体
+$font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', sans-serif;
+$font-size-xs: 11px;
+$font-size-sm: 12px;
+$font-size-md: 14px;
+$font-size-lg: 16px;
+
+// 间距
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 24px;
+
+// 阴影
+$shadow-sm: 0 2px 8px $color-shadow;
+$shadow-md: 0 4px 16px $color-shadow;
+$shadow-lg: 0 8px 32px $color-shadow;
+
+// 动画
+$transition-fast: 0.15s ease;
+$transition-normal: 0.25s ease;
+$transition-slow: 0.4s ease;
+
+// ===== 全局样式 =====
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: $font-family;
+  font-size: $font-size-md;
+  color: $color-text;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+// 滚动条样式
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $color-primary-light;
+  border-radius: $radius-full;
+}
+
+// 通用面板样式
+.panel {
+  background: $color-background;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  backdrop-filter: blur(20px);
+  border: 1px solid $color-border;
+}
+
+// 过渡动画
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all $transition-normal;
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity $transition-normal;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

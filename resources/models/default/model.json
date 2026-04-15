@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "name": "default",
+  "description": "默认示例模型（占位）- 请替换为实际的 Live2D 模型文件",
+  "note": "此文件为占位配置。要使用真实模型，请将 .moc3、.model3.json 等文件放置到此目录，并更新 currentModelPath 配置。"
+}

@@ -4,37 +4,9 @@
  */
 
 import { characterStateMachine, StateEvent } from '../character-state'
+import { getRandomTouchPhrase, getRandomProactivePhrase } from '../character/characters'
 
-/** 角色随机短语 - 被点击时 */
-const TOUCH_PHRASES = [
-  '嗯……你在叫我呀。',
-  '唔……怎么了？',
-  '嘿嘿。',
-  '别戳我啦……',
-  '嗯？',
-  '我在呢。',
-  '干嘛呀……',
-  '唔……有点痒。',
-  '你好呀~',
-  '我刚刚在发呆。'
-]
-
-/** 角色主动短语 - 随机触发 */
-const PROACTIVE_PHRASES = [
-  '嗯……你在忙吗？',
-  '我有点困困的。',
-  '今天天气怎么样呀……',
-  '那我陪你待一会儿。',
-  '唔……好无聊。',
-  '你回来啦。',
-  '嗯……',
-  '我刚刚好像睡着了。',
-  '你在做什么呀？',
-  '那你先休息一下嘛。'
-]
-
-/** 拖拽检测阈值（像素） */
-const DRAG_THRESHOLD = 5
+/** 拖拽检测阈值（像素） */const DRAG_THRESHOLD = 5
 
 /** 主动气泡最小间隔（毫秒） */
 const PROACTIVE_MIN_INTERVAL = 5 * 60 * 1000  // 5 分钟
@@ -63,6 +35,14 @@ export class InteractionController {
   // 回调
   private onBubble: BubbleCallback | null = null
   private onContextMenu: ContextMenuCallback | null = null
+
+  /** 当前角色 ID（用于获取对应短语） */
+  private currentCharacterId = 'shizuku'
+
+  /** 设置当前角色 ID */
+  setCharacterId(id: string): void {
+    this.currentCharacterId = id
+  }
 
   /** 注册气泡文本回调 */
   setBubbleCallback(callback: BubbleCallback): void {
@@ -153,8 +133,8 @@ export class InteractionController {
     // 触发点击事件
     characterStateMachine.dispatch(StateEvent.CLICK)
 
-    // 显示随机短语气泡
-    const phrase = TOUCH_PHRASES[Math.floor(Math.random() * TOUCH_PHRASES.length)]
+    // 显示角色对应的随机短语气泡
+    const phrase = getRandomTouchPhrase(this.currentCharacterId)
     this.showBubble(phrase)
   }
 
@@ -198,18 +178,18 @@ export class InteractionController {
     const state = characterStateMachine.getCurrentState()
     if (state !== 'idle' && state !== 'resting') return
 
-    const phrase = PROACTIVE_PHRASES[Math.floor(Math.random() * PROACTIVE_PHRASES.length)]
+    const phrase = getRandomProactivePhrase(this.currentCharacterId)
     this.showBubble(phrase)
   }
 
   /** 获取随机点击短语 */
-  static getRandomTouchPhrase(): string {
-    return TOUCH_PHRASES[Math.floor(Math.random() * TOUCH_PHRASES.length)]
+  getRandomTouchPhrase(): string {
+    return getRandomTouchPhrase(this.currentCharacterId)
   }
 
   /** 获取随机主动短语 */
-  static getRandomProactivePhrase(): string {
-    return PROACTIVE_PHRASES[Math.floor(Math.random() * PROACTIVE_PHRASES.length)]
+  getRandomProactivePhrase(): string {
+    return getRandomProactivePhrase(this.currentCharacterId)
   }
 
   /** 销毁交互控制器 */

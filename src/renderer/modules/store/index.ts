@@ -21,6 +21,8 @@ export interface AppConfig {
   debugMode: boolean
   /** 当前角色模型路径 */
   currentModelPath: string
+  /** 当前角色 ID（多角色系统） */
+  currentCharacterId: string
 }
 
 /** 默认配置 */
@@ -32,7 +34,8 @@ export const DEFAULT_CONFIG: AppConfig = {
   alwaysOnTop: true,
   proactiveSoundEnabled: true,
   debugMode: false,
-  currentModelPath: 'resources/models/default/model.json'
+  currentModelPath: 'resources/models/default/model.json',
+  currentCharacterId: 'shizuku'
 }
 
 export default {}
